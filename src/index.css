@@ -767,6 +767,46 @@ html:has(.public-site), body:has(.public-site) { background: #f5f2ec; color-sche
   .account-card, .tracking-form, .order-form, .order-summary, .admin-form-card { padding: 20px; }
   .compare-table th, .compare-table td, .table-list th, .table-list td { padding: 10px; }
 }
+/* Mobile public — header compact, hero et cartes en une colonne, cibles tactiles sûres. */
+@media (max-width: 900px) {
+  .public-site .hero { grid-template-columns: 1fr; gap: 36px; }
+}
+@media (max-width: 700px) {
+  .public-site .header-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: 'brand lang' 'counters toggle';
+    gap: 8px 12px;
+    padding-block: 8px;
+  }
+  .public-site .wordmark { grid-area: brand; font-size: 20px; min-height: 40px; }
+  .public-site .wordmark-suffix { font-size: 9px; padding-left: 7px; }
+  .public-site .language-switcher { grid-area: lang; margin-left: 0; padding: 2px; gap: 0; }
+  .public-site .language-link { min-width: 30px; height: 44px; font-size: 10px; }
+  .public-site .header-counters { grid-area: counters; margin-left: 0; }
+  .public-site .menu-toggle { grid-area: toggle; justify-self: end; }
+  .public-site .main-nav { grid-column: 1 / -1; }
+  .public-site .hero { padding-top: 28px; gap: 28px; }
+  .public-site .hero-copy h1 { font-size: clamp(38px, 11vw, 52px); }
+  .public-site .hero-lead { font-size: 16px; }
+  .public-site .hero-stats { margin-top: 32px; gap: 14px; }
+  .public-site .section { padding-top: 48px; }
+  .public-site .section-head { margin-bottom: 20px; }
+  .public-site .vehicle-grid, .public-site .catalogue-grid { grid-template-columns: 1fr; }
+  .public-site .vehicle-card { box-shadow: 0 10px 28px #15191c0a; }
+  .public-site .vehicle-body { padding: 16px; }
+  .public-site .vehicle-heading { gap: 8px; }
+  .public-site .vehicle-heading > div:first-child { min-width: 0; }
+  .public-site .vehicle-heading h3 { font-size: 17px; overflow-wrap: anywhere; }
+  .public-site .vehicle-controls { gap: 6px; }
+  .public-site .compare-button, .public-site .heart-button { width: 40px; height: 40px; }
+  .public-site .heart-button.large, .public-site .compare-button.large { width: 44px; height: 44px; }
+  .public-site .contact-info p a, .public-site .contact-note a { display: inline-flex; align-items: center; min-height: 44px; }
+}
+@media (max-width: 480px) {
+  .public-site .hero-actions .btn { min-height: 44px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
