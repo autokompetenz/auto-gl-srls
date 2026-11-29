@@ -590,6 +590,7 @@ html:has(.public-site), body:has(.public-site) { background: #f5f2ec; color-sche
 .public-site .btn-primary:hover { background: #8f3f1b; }
 .public-site .btn-ghost { background: #ffffff; border-color: var(--line); }
 .public-site .btn-ghost:hover { background: var(--tint-2); }
+.mobile-counters { display: none; }
 .public-site .hero { grid-template-columns: 1.08fr .92fr; gap: 48px; padding-top: 56px; }
 .public-site .hero-copy h1 { font-size: clamp(42px, 5vw, 64px); line-height: .98; letter-spacing: -.045em; }
 .public-site .hero-lead { font-size: 17px; line-height: 1.65; }
@@ -774,18 +775,25 @@ html:has(.public-site), body:has(.public-site) { background: #f5f2ec; color-sche
 @media (max-width: 700px) {
   .public-site .header-inner {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas: 'brand lang' 'counters toggle';
-    gap: 8px 12px;
-    padding-block: 8px;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas: 'brand lang toggle';
+    gap: 10px;
+    padding-block: 6px;
   }
-  .public-site .wordmark { grid-area: brand; font-size: 20px; min-height: 40px; }
-  .public-site .wordmark-suffix { font-size: 9px; padding-left: 7px; }
+  .public-site .wordmark { grid-area: brand; font-size: 18px; min-height: 44px; }
+  .public-site .wordmark-suffix { font-size: 8px; padding-left: 6px; }
   .public-site .language-switcher { grid-area: lang; margin-left: 0; padding: 2px; gap: 0; }
-  .public-site .language-link { min-width: 30px; height: 44px; font-size: 10px; }
-  .public-site .header-counters { grid-area: counters; margin-left: 0; }
+  .public-site .language-link { min-width: 26px; height: 44px; font-size: 10px; }
+  .public-site .header-counters { display: none; }
   .public-site .menu-toggle { grid-area: toggle; justify-self: end; }
-  .public-site .main-nav { grid-column: 1 / -1; }
+  .public-site .site-header.nav-open .main-nav {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 6px;
+    padding: 12px 0 16px;
+  }
+  .public-site .nav-link { justify-content: flex-start; min-height: 48px; }
+  .public-site .mobile-counters { display: flex; gap: 10px; margin-top: 8px; padding-top: 12px; border-top: 1px solid var(--line); }
   .public-site .hero { padding-top: 28px; gap: 28px; }
   .public-site .hero-copy h1 { font-size: clamp(38px, 11vw, 52px); }
   .public-site .hero-lead { font-size: 16px; }
@@ -805,6 +813,11 @@ html:has(.public-site), body:has(.public-site) { background: #f5f2ec; color-sche
 }
 @media (max-width: 480px) {
   .public-site .hero-actions .btn { min-height: 44px; }
+}
+@media (max-width: 360px) {
+  .public-site .header-inner { gap: 8px; }
+  .public-site .wordmark { font-size: 17px; }
+  .public-site .language-link { min-width: 24px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

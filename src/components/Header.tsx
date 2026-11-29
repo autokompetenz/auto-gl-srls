@@ -18,6 +18,8 @@ export default function Header({ route, favoritesCount, compareCount }: { route:
   const { locale, setLocale, t } = useLocale()
   const isActive = (page: (typeof links)[number]['page']) => route.page === page
   const currentPath = splitLocale(window.location.pathname).path
+  const compareLabel = `${compareCount} véhicule${compareCount > 1 ? 's' : ''} à comparer`
+  const favoritesLabel = `${favoritesCount} véhicule${favoritesCount > 1 ? 's' : ''} en favoris`
 
   // Le menu mobile se referme dès que la route change.
   useEffect(() => setMenuOpen(false), [route])
@@ -43,6 +45,16 @@ export default function Header({ route, favoritesCount, compareCount }: { route:
                 {link.label}
               </a>
             ))}
+            <div className="mobile-counters">
+              <a className="compare-counter" href="/comparateur" aria-label={compareLabel} onClick={close}>
+                <span aria-hidden="true">⇄</span>
+                <span>{compareCount}</span>
+              </a>
+              <a className="favorites-counter" href="/favoris" aria-label={favoritesLabel} onClick={close}>
+                <Heart size={17} aria-hidden="true" />
+                <span>{favoritesCount}</span>
+              </a>
+            </div>
           </nav>
           <nav className="language-switcher" aria-label={t('Langue')}>
             {locales.map(code => (
@@ -68,12 +80,12 @@ export default function Header({ route, favoritesCount, compareCount }: { route:
             <a
               className="compare-counter"
               href="/comparateur"
-              aria-label={`${compareCount} véhicule${compareCount > 1 ? 's' : ''} à comparer`}
+              aria-label={compareLabel}
             >
               <span aria-hidden="true">⇄</span>
               <span>{compareCount}</span>
             </a>
-            <a className="favorites-counter" href="/favoris" aria-label={`${favoritesCount} véhicule${favoritesCount > 1 ? 's' : ''} en favoris`}>
+            <a className="favorites-counter" href="/favoris" aria-label={favoritesLabel}>
               <Heart size={17} aria-hidden="true" />
               <span>{favoritesCount}</span>
             </a>
