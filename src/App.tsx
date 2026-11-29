@@ -24,7 +24,7 @@ export default function App() {
   const compare = useCompare()
 
   return (
-    <div className="site">
+    <div className={route.page === 'admin' ? 'site admin-site' : 'site public-site'}>
       <Header route={route} favoritesCount={favorites.ids.length} compareCount={compare.ids.length} />
       <main id="main-content">
         {route.page === 'home' && <Home favorites={favorites} compare={compare} />}
