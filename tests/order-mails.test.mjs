@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { orderAdminMail, orderCustomerMail, orderRecipient } from '../server/lib/mailer.js'
+import { alertNotificationMail, orderAdminMail, orderCustomerMail, orderRecipient } from '../server/lib/mailer.js'
 import { calculateOrderTotals } from '../server/lib/orders.js'
 
 const order = {
@@ -45,6 +45,15 @@ test('le mail client confirme la commande avec le véhicule, le montant et le su
   assert.match(mail.text, /IBAN : IT60X0542811101000000123456/)
   assert.match(mail.text, /\/suivi\/AGL-20261125-ABC123/)
   assert.doesNotMatch(mail.text, /<[a-z]+>/i)
+  assert.match(mail.html, /^<!doctype html>/)
+  assert.match(mail.html, /<html lang="fr">/)
+  assert.match(mail.html, /AUTO GL SRLS/)
+  assert.match(mail.html, /Récapitulatif de votre commande/)
+  assert.match(mail.html, /Suivre ma commande/)
+  assert.match(mail.html, /\/suivi\/AGL-20261125-ABC123/)
+  assert.match(mail.html, /IT60X0542811101000000123456/)
+  assert.doesNotMatch(mail.html, /<script/i)
+  assert.doesNotMatch(mail.html, /\b(API|SMTP|pnpm|serveur|navigateur)\b/i)
 })
 
 test('le mail détaille la remise de 5 % du paiement intégral', () => {
@@ -88,6 +97,10 @@ test('un changement de statut garde un objet mail distinct de la création', () 
   assert.match(update.subject, /Commande AGL-20261125-ABC123 — En attente/)
   assert.match(update.text, /Véhicule préparé/)
   assert.doesNotMatch(update.text, /Coordonnées bancaires/)
+  assert.match(update.html, /Statut · En attente/)
+  assert.match(update.html, /Véhicule préparé/)
+  assert.doesNotMatch(update.html, /Coordonnées bancaires/)
+  assert.doesNotMatch(update.html, /IT60X0542811101000000123456/)
   assert.notEqual(creation.subject, update.subject)
 })
 
@@ -125,6 +138,45 @@ test('les mails client suivent la langue de la commande', () => {
   assert.match(romanian.subject, /Confirmarea comenzii dvs. AGL-20261125-ABC123/)
   assert.match(romanian.text, /Bună ziua, Marie Dupont/)
   assert.match(romanian.text, /Suma de plată/)
+})
+
+test('le HTML client garde la même identité et le bon CTA dans les sept langues', () => {
+  const cta = {
+    it: 'Segui il tuo ordine',
+    fr: 'Suivre ma commande',
+    en: 'Track my order',
+    de: 'Bestellung verfolgen',
+    es: 'Seguir mi pedido',
+    el: 'Παρακολούθηση της παραγγελίας μου',
+    ro: 'Urmăriți comanda dvs.',
+  }
+  for (const [locale, label] of Object.entries(cta)) {
+    const mail = orderCustomerMail({ ...order, locale })
+    assert.match(mail.html, /^<!doctype html>/)
+    assert.match(mail.html, new RegExp(`<html lang="${locale}">`))
+    assert.match(mail.html, /AUTO GL SRLS/)
+    assert.match(mail.html, new RegExp(label))
+    assert.match(mail.html, /contatto@autoglsrls\.com/)
+    assert.doesNotMatch(mail.html, /<script/i)
+  }
+})
+
+test('l’alerte client est aussi envoyée avec un HTML soigné', () => {
+  const mail = alertNotificationMail({
+    to: 'client@example.test',
+    name: 'Marie',
+    car: { id: 'studio-silver-2023', name: 'AUTO GL Studio Silver', version: 'Série 01', price: 27900 },
+    locale: 'it',
+  })
+  assert.equal(mail.to, 'client@example.test')
+  assert.match(mail.subject, /un annuncio corrisponde al tuo avviso/)
+  assert.match(mail.text, /Vedi l’annuncio: .*\/vehicule\/studio-silver-2023/)
+  assert.match(mail.html, /^<!doctype html>/)
+  assert.match(mail.html, /<html lang="it">/)
+  assert.match(mail.html, /Un veicolo corrisponde al tuo avviso/)
+  assert.match(mail.html, /Vedi l’annuncio/)
+  assert.match(mail.html, /\/vehicule\/studio-silver-2023/)
+  assert.doesNotMatch(mail.html, /<script/i)
 })
 
 test('le mail admin suit aussi la langue de la commande', () => {
