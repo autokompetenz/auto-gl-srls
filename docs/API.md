@@ -150,7 +150,7 @@ Corps de création :
 
 `purchaseType` : `ACHAT|LOCATION` ; `deliveryType` : `LIVRAISON|RETRAIT` ;
 `paymentType` : `full|deposit|monthly` (converti en `PaymentPlan` `FULL|DEPOSIT|MONTHLY`) ;
-`locale` : `it|fr|en|de|es` (italien par défaut), utilisée pour les e-mails.
+`locale` : `it|fr|en|de|es|el|ro` (italien par défaut), utilisée pour les e-mails.
 Le numéro `AGL-AAAAMMJJ-XXXXXX` est généré en boucle jusqu'à obtenir une valeur unique. La création
 écrit `Order`, `OrderItem` (snapshot du véhicule), `OrderTracking` initial (`PENDING`) et
 les `Payment[]` du plan dans **une seule transaction**. `isSold` n'est **pas** modifié.
@@ -296,7 +296,7 @@ capacité reste la règle affichée (30 % du salaire, apport 15 %).
 Sans saisie admin, tous les champs sont vides ; aucune variable d'environnement ne
 fournit ces valeurs.
 
-Corps lead : `{name,email,phone?,locale?,message}` (avec `locale` `it|fr|en|de|es`,
+Corps lead : `{name,email,phone?,locale?,message}` (avec `locale` `it|fr|en|de|es|el|ro`,
 italien par défaut). Le destinataire est `LEADS_EMAIL`, puis `FROM_EMAIL`, et le
 message est rédigé dans cette langue. Sans SMTP la requête répond quand même
 `{ok:true}`.
@@ -320,7 +320,7 @@ Le front peut conserver ses favoris locaux en parallèle.
 | PATCH | `/api/alerts/:token` | même DTO ; corps `{active?}` |
 | DELETE | `/api/alerts/:token` | `{ok:true}` |
 
-Corps de création : `{email,name?,locale?,filters}` avec `locale` `it|fr|en|de|es`
+Corps de création : `{email,name?,locale?,filters}` avec `locale` `it|fr|en|de|es|el|ro`
 (italien par défaut) et
 `filters = {search?,color?,wheels?,year?,maxPrice?,maxMileage?,warrantyOnly?}`.
 Règles : e-mail au format regex ; maximum **20 alertes par e-mail** (409 au-delà) ;

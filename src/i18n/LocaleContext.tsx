@@ -12,6 +12,8 @@ const titles: Record<Locale, string> = {
   en: 'AUTO GL SRLS — Used vehicles.',
   de: 'AUTO GL SRLS — Gebrauchtfahrzeuge.',
   es: 'AUTO GL SRLS — Vehículos de ocasión.',
+  el: 'AUTO GL SRLS — Μεταχειρισμένα οχήματα.',
+  ro: 'AUTO GL SRLS — Autovehicule second-hand.',
 }
 
 const descriptions: Record<Locale, string> = {
@@ -20,6 +22,8 @@ const descriptions: Record<Locale, string> = {
   en: 'AUTO GL SRLS — used vehicles in Foggia (Italy).',
   de: 'AUTO GL SRLS — Gebrauchtfahrzeuge in Foggia (Italien).',
   es: 'AUTO GL SRLS — vehículos de ocasión en Foggia (Italia).',
+  el: 'AUTO GL SRLS — μεταχειρισμένα οχήματα στο Foggia (Ιταλία).',
+  ro: 'AUTO GL SRLS — autovehicule second-hand în Foggia (Italia).',
 }
 
 function readLocale(): Locale {

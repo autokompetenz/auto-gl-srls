@@ -115,6 +115,16 @@ test('les mails client suivent la langue de la commande', () => {
   assert.match(spanish.subject, /Confirmación de su pedido AGL-20261125-ABC123/)
   assert.match(spanish.text, /Hola Marie Dupont/)
   assert.match(spanish.text, /Importe a pagar/)
+
+  const greek = orderCustomerMail({ ...order, locale: 'el' })
+  assert.match(greek.subject, /Επιβεβαίωση της παραγγελίας σας AGL-20261125-ABC123/)
+  assert.match(greek.text, /Καλημέρα, Marie Dupont/)
+  assert.match(greek.text, /Ποσό προς πληρωμή/)
+
+  const romanian = orderCustomerMail({ ...order, locale: 'ro' })
+  assert.match(romanian.subject, /Confirmarea comenzii dvs. AGL-20261125-ABC123/)
+  assert.match(romanian.text, /Bună ziua, Marie Dupont/)
+  assert.match(romanian.text, /Suma de plată/)
 })
 
 test('le mail admin suit aussi la langue de la commande', () => {

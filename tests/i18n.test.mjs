@@ -1,14 +1,16 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { dictionaries } from '../src/i18n/dictionaries.ts'
 import { defaultLocale, intlLocales, isLocale, localeNames, locales } from '../src/i18n/locales.ts'
 import { localizedPath, splitLocale } from '../src/i18n/routing.ts'
 import { translateText } from '../src/i18n/translate.ts'
 
-test('l’italien est la langue par défaut et les cinq langues sont disponibles', () => {
+test('l’italien est la langue par défaut et les sept langues sont disponibles', () => {
   assert.equal(defaultLocale, 'it')
-  assert.deepEqual([...locales], ['it', 'fr', 'en', 'de', 'es'])
+  assert.deepEqual([...locales], ['it', 'fr', 'en', 'de', 'es', 'el', 'ro'])
   assert.deepEqual(localeNames, {
     it: 'Italiano', fr: 'Français', en: 'English', de: 'Deutsch', es: 'Español',
+    el: 'Ελληνικά', ro: 'Română',
   })
   assert.equal(isLocale('it'), true)
   assert.equal(isLocale('zz'), false)
@@ -23,6 +25,8 @@ test('splitLocale retire le préfixe de langue et gère les slashs finaux', () =
   assert.deepEqual(splitLocale('/en'), { locale: 'en', path: '/' })
   assert.deepEqual(splitLocale('/de/vehicule/ok-2026'), { locale: 'de', path: '/vehicule/ok-2026' })
   assert.deepEqual(splitLocale('/es/admin/paiements'), { locale: 'es', path: '/admin/paiements' })
+  assert.deepEqual(splitLocale('/el/catalogue'), { locale: 'el', path: '/catalogue' })
+  assert.deepEqual(splitLocale('/ro/suivi/AGL-20261125-ABC123'), { locale: 'ro', path: '/suivi/AGL-20261125-ABC123' })
   assert.deepEqual(splitLocale('/inconnu/catalogue'), { locale: 'it', path: '/inconnu/catalogue' })
 })
 
@@ -32,6 +36,8 @@ test('localizedPath produit des URL propres sans hash', () => {
   assert.equal(localizedPath('de', '/admin/paiements'), '/de/admin/paiements')
   assert.equal(localizedPath('it', '/'), '/')
   assert.equal(localizedPath('es', '/'), '/es')
+  assert.equal(localizedPath('el', '/catalogue'), '/el/catalogue')
+  assert.equal(localizedPath('ro', '/'), '/ro')
   for (const locale of locales) {
     for (const path of ['/', '/catalogue', '/suivi/AGL-20261125-ABC123']) {
       const url = localizedPath(locale, path)
@@ -53,6 +59,22 @@ test('translateText est idempotente pour tous les libellés et toutes les langue
       const once = translateText(label, locale)
       const twice = translateText(once, locale)
       assert.equal(twice, once, `${locale}: ${label} -> ${once} -> ${twice}`)
+    }
+  }
+})
+
+test('tous les dictionnaires sont complets et les traductions sont idempotentes', () => {
+  const keys = Object.keys(dictionaries.it)
+  assert.ok(keys.length > 600)
+  for (const locale of locales) {
+    if (locale === 'fr') {
+      assert.deepEqual(dictionaries[locale], {})
+    } else {
+      assert.deepEqual(Object.keys(dictionaries[locale]).sort(), [...keys].sort(), `${locale}: dictionnaire incomplet`)
+    }
+    for (const key of keys) {
+      const once = translateText(key, locale)
+      assert.equal(translateText(once, locale), once, `${locale}: ${key} -> ${once}`)
     }
   }
 })
