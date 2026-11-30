@@ -14,6 +14,7 @@ const titles: Record<Locale, string> = {
   es: 'AUTO GL SRLS — Vehículos de ocasión.',
   el: 'AUTO GL SRLS — Μεταχειρισμένα οχήματα.',
   ro: 'AUTO GL SRLS — Autovehicule second-hand.',
+  nl: 'AUTO GL SRLS — Tweedehands voertuigen.',
 }
 
 const descriptions: Record<Locale, string> = {
@@ -24,6 +25,7 @@ const descriptions: Record<Locale, string> = {
   es: 'AUTO GL SRLS — vehículos de ocasión en Foggia (Italia).',
   el: 'AUTO GL SRLS — μεταχειρισμένα οχήματα στο Foggia (Ιταλία).',
   ro: 'AUTO GL SRLS — autovehicule second-hand în Foggia (Italia).',
+  nl: 'AUTO GL SRLS — tweedehands voertuigen in Foggia (Italië).',
 }
 
 function readLocale(): Locale {

@@ -11,6 +11,7 @@ import {
 } from '../lib/helpers.js'
 import { calculateOrderTotals, generateOrderNumber, paymentRows } from '../server/lib/orders.js'
 import { normalizeAlertFilters } from '../server/lib/alerts.js'
+import { alertCreateSchema, leadSchema, orderCreateSchema, validate } from '../server/lib/validation.js'
 
 test('order number uses the AUTO GL AGL-YYYYMMDD-XXXXXX format', () => {
   const date = new Date('2026-11-24T12:00:00.000Z')
@@ -84,4 +85,17 @@ test('alert filters are canonicalised before deduplication', () => {
     JSON.stringify(normalizeAlertFilters({ b: 2, a: 1 })),
     JSON.stringify(normalizeAlertFilters({ a: 1, b: 2 })),
   )
+})
+
+test('la locale néerlandaise est acceptée par les schémas API', () => {
+  const lead = validate(leadSchema, { name: 'Marie', email: 'marie@example.test', message: 'Bonjour', locale: 'nl' })
+  assert.equal(lead.locale, 'nl')
+  const alert = validate(alertCreateSchema, { email: 'marie@example.test', name: 'Marie', locale: 'nl', filters: { maxPrice: 30000 } })
+  assert.equal(alert.locale, 'nl')
+  const order = validate(orderCreateSchema, {
+    carId: 'studio-silver-2023', customerName: 'Marie Dupont', customerEmail: 'marie@example.test',
+    address: '12 rue de la Paix', postalCode: '75002', city: 'Paris', country: 'France',
+    locale: 'nl', purchaseType: 'ACHAT', deliveryType: 'LIVRAISON', paymentType: 'full',
+  })
+  assert.equal(order.locale, 'nl')
 })

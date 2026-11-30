@@ -5,14 +5,15 @@ import { defaultLocale, intlLocales, isLocale, localeNames, locales } from '../s
 import { localizedPath, splitLocale } from '../src/i18n/routing.ts'
 import { translateText } from '../src/i18n/translate.ts'
 
-test('l’italien est la langue par défaut et les sept langues sont disponibles', () => {
+test('l’italien est la langue par défaut et les huit langues sont disponibles', () => {
   assert.equal(defaultLocale, 'it')
-  assert.deepEqual([...locales], ['it', 'fr', 'en', 'de', 'es', 'el', 'ro'])
+  assert.deepEqual([...locales], ['it', 'fr', 'en', 'de', 'es', 'el', 'ro', 'nl'])
   assert.deepEqual(localeNames, {
     it: 'Italiano', fr: 'Français', en: 'English', de: 'Deutsch', es: 'Español',
-    el: 'Ελληνικά', ro: 'Română',
+    el: 'Ελληνικά', ro: 'Română', nl: 'Nederlands',
   })
   assert.equal(isLocale('it'), true)
+  assert.equal(isLocale('nl'), true)
   assert.equal(isLocale('zz'), false)
   assert.equal(isLocale(null), false)
   for (const locale of locales) assert.match(intlLocales[locale], /^[a-z]{2}-[A-Z]{2}$/)
@@ -27,6 +28,7 @@ test('splitLocale retire le préfixe de langue et gère les slashs finaux', () =
   assert.deepEqual(splitLocale('/es/admin/paiements'), { locale: 'es', path: '/admin/paiements' })
   assert.deepEqual(splitLocale('/el/catalogue'), { locale: 'el', path: '/catalogue' })
   assert.deepEqual(splitLocale('/ro/suivi/AGL-20261125-ABC123'), { locale: 'ro', path: '/suivi/AGL-20261125-ABC123' })
+  assert.deepEqual(splitLocale('/nl/catalogue'), { locale: 'nl', path: '/catalogue' })
   assert.deepEqual(splitLocale('/inconnu/catalogue'), { locale: 'it', path: '/inconnu/catalogue' })
 })
 
@@ -38,6 +40,7 @@ test('localizedPath produit des URL propres sans hash', () => {
   assert.equal(localizedPath('es', '/'), '/es')
   assert.equal(localizedPath('el', '/catalogue'), '/el/catalogue')
   assert.equal(localizedPath('ro', '/'), '/ro')
+  assert.equal(localizedPath('nl', '/catalogue'), '/nl/catalogue')
   for (const locale of locales) {
     for (const path of ['/', '/catalogue', '/suivi/AGL-20261125-ABC123']) {
       const url = localizedPath(locale, path)
@@ -100,4 +103,11 @@ test('les motifs composés restent traduits sans fragment global', () => {
   assert.equal(translateText('Langue', 'de'), 'Sprache')
   assert.equal(translateText('argent', 'it'), 'argento')
   assert.equal(translateText('blanc', 'es'), 'blanco')
+  assert.equal(translateText('Step 01', 'nl'), 'STAP 01')
+  assert.equal(translateText('Voir : Studio Silver', 'nl'), 'Bekijk: Studio Silver')
+  assert.equal(translateText('(véhicule : Studio Silver)', 'nl'), '(voertuig: Studio Silver)')
+  assert.equal(translateText('Langue', 'nl'), 'Taal')
+  assert.equal(translateText('blanc', 'nl'), 'wit')
+  assert.equal(translateText('1 véhicule disponible', 'nl'), '1 beschikbaar voertuig')
+  assert.equal(translateText('8 véhicules disponibles', 'nl'), '8 beschikbare voertuigen')
 })

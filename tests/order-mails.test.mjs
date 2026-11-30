@@ -138,9 +138,14 @@ test('les mails client suivent la langue de la commande', () => {
   assert.match(romanian.subject, /Confirmarea comenzii dvs. AGL-20261125-ABC123/)
   assert.match(romanian.text, /Bună ziua, Marie Dupont/)
   assert.match(romanian.text, /Suma de plată/)
+
+  const dutch = orderCustomerMail({ ...order, locale: 'nl' })
+  assert.match(dutch.subject, /Bevestiging van uw bestelling AGL-20261125-ABC123/)
+  assert.match(dutch.text, /Beste Marie Dupont/)
+  assert.match(dutch.text, /Te betalen bedrag/)
 })
 
-test('le HTML client garde la même identité et le bon CTA dans les sept langues', () => {
+test('le HTML client garde la même identité et le bon CTA dans les huit langues', () => {
   const cta = {
     it: 'Segui il tuo ordine',
     fr: 'Suivre ma commande',
@@ -149,6 +154,7 @@ test('le HTML client garde la même identité et le bon CTA dans les sept langue
     es: 'Seguir mi pedido',
     el: 'Παρακολούθηση της παραγγελίας μου',
     ro: 'Urmăriți comanda dvs.',
+    nl: 'Volg uw bestelling',
   }
   for (const [locale, label] of Object.entries(cta)) {
     const mail = orderCustomerMail({ ...order, locale })
@@ -177,6 +183,16 @@ test('l’alerte client est aussi envoyée avec un HTML soigné', () => {
   assert.match(mail.html, /Vedi l’annuncio/)
   assert.match(mail.html, /\/vehicule\/studio-silver-2023/)
   assert.doesNotMatch(mail.html, /<script/i)
+
+  const dutch = alertNotificationMail({
+    to: 'client@example.test',
+    name: 'Marie',
+    car: { id: 'studio-silver-2023', name: 'AUTO GL Studio Silver', version: 'Série 01', price: 27900 },
+    locale: 'nl',
+  })
+  assert.match(dutch.subject, /een voertuig past bij uw melding/)
+  assert.match(dutch.html, /<html lang="nl">/)
+  assert.match(dutch.html, /Bekijk de advertentie/)
 })
 
 test('le mail admin suit aussi la langue de la commande', () => {

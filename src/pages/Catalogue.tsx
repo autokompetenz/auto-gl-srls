@@ -18,7 +18,7 @@ const sortOptions = [
 
 export default function Catalogue({ favorites, compare }: { favorites: Favorites; compare: Compare }) {
   const { vehicles, source } = useVehicles()
-  const { locale } = useLocale()
+  const { locale, t } = useLocale()
   const facets = useMemo(() => ({
     colors: [...new Set(vehicles.map(vehicle => vehicle.color))].sort((a, b) => a.localeCompare(b, intlLocales[locale])),
     wheelOptions: [...new Set(vehicles.map(vehicle => vehicle.wheels))].sort((a, b) => a.localeCompare(b, intlLocales[locale])),
@@ -76,6 +76,8 @@ export default function Catalogue({ favorites, compare }: { favorites: Favorites
     warrantyOnly,
   }), [query, color, wheels, year, priceLimit, mileageLimit, warrantyOnly])
 
+  const resultsLabel = `${results.length} véhicule${results.length > 1 ? 's' : ''} disponible${results.length > 1 ? 's' : ''}`
+
   const reset = () => {
     setQuery('')
     setColor('all')
@@ -96,7 +98,7 @@ export default function Catalogue({ favorites, compare }: { favorites: Favorites
           <h1>Trouvez votre AUTO GL d’occasion.</h1>
           <p>Filtrez la sélection selon votre budget, vos usages et vos préférences esthétiques.</p>
         </div>
-        <p className="results-count" role="status" aria-live="polite">{results.length} véhicule{results.length > 1 ? 's' : ''} disponible{results.length > 1 ? 's' : ''}</p>
+        <p className="results-count" role="status" aria-live="polite">{t(resultsLabel)}</p>
       </div>
 
       <div className="catalogue-layout">
