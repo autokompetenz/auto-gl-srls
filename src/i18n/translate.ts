@@ -176,6 +176,7 @@ const protectedValues = new Set([
   'BIC',
   'REA',
   'ATECO',
+  'GPL',
   'km',
   'API',
   'SMTP',

@@ -9,6 +9,14 @@ import type { Favorites } from '../hooks/useFavorites'
 import { formatEuro, formatKm } from '../lib/format'
 import { T } from '../i18n'
 
+const FUEL_LABELS: Record<string, string> = {
+  ELECTRIC: 'Électrique',
+  HYBRID: 'Hybride',
+  PETROL: 'Essence',
+  DIESEL: 'Diesel',
+  LPG: 'GPL',
+}
+
 export default function VehicleDetail({ id, favorites, compare }: { id: string; favorites: Favorites; compare: Compare }) {
   const { vehicles, vehicleById, loading } = useVehicles()
   const [activeImage, setActiveImage] = useState(0)
@@ -148,7 +156,7 @@ export default function VehicleDetail({ id, favorites, compare }: { id: string; 
             <dl>
               <div><dt>Année</dt><dd>{vehicle.year}</dd></div>
               <div><dt>Kilométrage</dt><dd>{formatKm(vehicle.mileage)}</dd></div>
-              <div><dt>Énergie</dt><dd>Électrique</dd></div>
+              <div><dt>Énergie</dt><dd>{FUEL_LABELS[vehicle.fuel] ?? vehicle.fuel}</dd></div>
               <div><dt>Boîte</dt><dd>{vehicle.gearbox}</dd></div>
               <div><dt>Couleur</dt><dd>{vehicle.color}</dd></div>
               <div><dt>Jantes</dt><dd>{vehicle.wheels}</dd></div>

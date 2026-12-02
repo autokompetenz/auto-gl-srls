@@ -47,7 +47,7 @@ function normalizeVehicle(raw: unknown): VehicleDTO | null {
 
 /** Source publique unique : API d'abord, sélection locale en secours. */
 export function VehiclesProvider({ children }: { children: ReactNode }) {
-  const [vehicles, setVehicles] = useState<VehicleDTO[]>(initialVehicles)
+  const [vehicles, setVehicles] = useState<VehicleDTO[]>([])
   const [loading, setLoading] = useState(true)
   const [source, setSource] = useState<VehicleSource>('fallback')
   const mounted = useRef(true)
@@ -55,13 +55,47 @@ export function VehiclesProvider({ children }: { children: ReactNode }) {
   const load = useCallback(async (silent = false) => {
     if (!silent) setLoading(true)
     try {
-      const response = await apiFetch<{ items?: unknown }>('/cars?limit=100&sort=featured')
-      if (!mounted.current || !Array.isArray(response?.items)) return
-      const items = response.items.map(normalizeVehicle).filter((item): item is VehicleDTO => item !== null)
-      setVehicles(items)
+      // L'API plafonne chaque page à 100 véhicules. La première page donne le
+      // nombre total de pages ; les suivantes sont chargées en parallèle pour
+      // afficher tout le stock sans multiplier les allers-retours.
+      type Page = { items?: unknown; pages?: unknown }
+      const first = await apiFetch<Page>('/cars?limit=100&sort=featured&page=1')
+      if (!mounted.current || !first || !Array.isArray(first.items)) return
+
+      const pages = typeof first.pages === 'number' && first.pages > 0
+        ? Math.min(first.pages, 100)
+        : 1
+      const remaining = pages > 1
+        ? (await Promise.allSettled(
+            Array.from({ length: pages - 1 }, (_, index) =>
+              apiFetch<Page>(`/cars?limit=100&sort=featured&page=${index + 2}`),
+            ),
+          )).flatMap(result => (result.status === 'fulfilled' ? [result.value] : []))
+        : []
+      if (!mounted.current) return
+
+      const collected: VehicleDTO[] = []
+      const seen = new Set<string>()
+      for (const response of [first, ...remaining]) {
+        if (!response || !Array.isArray(response.items)) continue
+        for (const raw of response.items) {
+          const item = normalizeVehicle(raw)
+          if (item && !seen.has(item.id)) {
+            seen.add(item.id)
+            collected.push(item)
+          }
+        }
+      }
+
+      setVehicles(collected)
       setSource('api')
     } catch {
-      if (mounted.current) setSource('fallback')
+      if (mounted.current) {
+        // L'API est injoignable : on conserve les données déjà affichées, sinon
+        // la sélection locale de secours évite une page vide.
+        setVehicles(current => (current.length ? current : initialVehicles))
+        setSource(current => (current === 'api' ? current : 'fallback'))
+      }
     } finally {
       if (mounted.current && !silent) setLoading(false)
     }

@@ -17,7 +17,7 @@ const sortOptions = [
 ] as const
 
 export default function Catalogue({ favorites, compare }: { favorites: Favorites; compare: Compare }) {
-  const { vehicles, source } = useVehicles()
+  const { vehicles, source, loading } = useVehicles()
   const { locale, t } = useLocale()
   const facets = useMemo(() => ({
     colors: [...new Set(vehicles.map(vehicle => vehicle.color))].sort((a, b) => a.localeCompare(b, intlLocales[locale])),
@@ -169,7 +169,12 @@ export default function Catalogue({ favorites, compare }: { favorites: Favorites
               {sortOptions.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
             </select>
           </div>
-          {results.length ? (
+          {loading && vehicles.length === 0 ? (
+            <div className="empty-state" role="status">
+              <p className="eyebrow">Chargement</p>
+              <h2>Chargement des véhicules…</h2>
+            </div>
+          ) : results.length ? (
             <div className="vehicle-grid catalogue-grid">
               {results.map(vehicle => (
                 <VehicleCard
