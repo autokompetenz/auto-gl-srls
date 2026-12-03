@@ -1,6 +1,9 @@
-import { Heart, MapPin, ArrowUpRight } from 'lucide-react'
-import type { Vehicle } from '../data/vehicles'
+import { Heart } from 'lucide-react'
+import type { VehicleDTO } from '../types/features'
+import { estimateMonthly } from '../lib/finance'
 import { formatEuro, formatKm } from '../lib/format'
+import { optimizedImage } from '../lib/images'
+import { fuelLabel } from '../lib/vehicleFacts'
 import { T } from '../i18n'
 
 export default function VehicleCard({
@@ -10,17 +13,20 @@ export default function VehicleCard({
   compared = false,
   onToggleCompare,
 }: {
-  vehicle: Vehicle
+  vehicle: VehicleDTO
   favorite: boolean
   onToggleFavorite: (id: string) => void
   compared?: boolean
   onToggleCompare?: (id: string) => void
 }) {
+  const gearbox = vehicle.gearbox || vehicle.version.split(' · ')[1] || ''
+  const fuel = fuelLabel(vehicle.fuel, vehicle.version.split(' · ')[0] || '')
+
   return (
     <T>
     <article className="vehicle-card">
       <a className="vehicle-media" href={`/vehicule/${vehicle.id}`} aria-label={`Voir ${vehicle.name}`}>
-        <img src={vehicle.image} alt={`${vehicle.name} ${vehicle.color}`} loading="lazy" />
+        <img src={optimizedImage(vehicle.image, 640)} alt={`${vehicle.name} ${vehicle.color}`} loading="lazy" />
         <span className="vehicle-year">{vehicle.year}</span>
       </a>
       <div className="vehicle-body">
@@ -55,16 +61,21 @@ export default function VehicleCard({
         </div>
         <div className="vehicle-meta">
           <span>{formatKm(vehicle.mileage)}</span>
-          <span>{vehicle.color}</span>
-          <span><MapPin size={14} aria-hidden="true" /> {vehicle.location}</span>
+          {fuel && <span>{fuel}</span>}
+          {gearbox && <span>{gearbox}</span>}
         </div>
-        <div className="vehicle-badges">
-          {vehicle.badges.map(badge => <span key={badge}>{badge}</span>)}
-        </div>
+        {vehicle.badges.length > 0 && (
+          <div className="vehicle-badges">
+            {vehicle.badges.slice(0, 2).map(badge => <span key={badge}>{badge}</span>)}
+          </div>
+        )}
         <div className="vehicle-footer">
-          <strong>{formatEuro(vehicle.price)}</strong>
+          <span className="vehicle-price">
+            <strong>{formatEuro(vehicle.price)}</strong>
+            <small>ou <b>{formatEuro(estimateMonthly(vehicle.price))}</b> par mois*</small>
+          </span>
           <a className="card-link" href={`/vehicule/${vehicle.id}`}>
-            Voir le véhicule <ArrowUpRight size={16} aria-hidden="true" />
+            Voir le véhicule
           </a>
         </div>
       </div>

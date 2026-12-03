@@ -38,6 +38,10 @@ function normalizeVehicle(raw: unknown): VehicleDTO | null {
     gallery: Array.isArray(item.gallery) ? item.gallery : [],
     badges: Array.isArray(item.badges) ? item.badges : [],
     equipment: Array.isArray(item.equipment) ? item.equipment : [],
+    technicalData:
+      item.technicalData && typeof item.technicalData === 'object' && !Array.isArray(item.technicalData)
+        ? item.technicalData
+        : null,
     isActive: item.isActive !== false,
     isFeatured: Boolean(item.isFeatured),
     isSold: Boolean(item.isSold),

@@ -21,6 +21,7 @@ export type VehicleDTO = Vehicle & {
   fuel: string
   transmission: string
   category: string
+  technicalData?: Record<string, string> | null
   isActive: boolean
   isFeatured: boolean
   isSold: boolean

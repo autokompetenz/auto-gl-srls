@@ -35,6 +35,10 @@ export function toVehicleDTO(car) {
     badges: normalizeArray(car.badges),
     description: car.description,
     equipment: normalizeArray(car.equipment),
+    technicalData:
+      car.technicalData && typeof car.technicalData === 'object' && !Array.isArray(car.technicalData)
+        ? car.technicalData
+        : null,
     fuel: car.fuel,
     transmission: car.transmission,
     category: car.category,

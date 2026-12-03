@@ -9,6 +9,8 @@ import { formatEuro, formatKm } from '../lib/format'
 import type { AlertFilters } from '../types/features'
 import { T, intlLocales, useLocale } from '../i18n'
 
+const PAGE_SIZE = 24
+
 const sortOptions = [
   { value: 'price-asc', label: 'Prix croissant' },
   { value: 'price-desc', label: 'Prix décroissant' },
@@ -38,6 +40,7 @@ export default function Catalogue({ favorites, compare }: { favorites: Favorites
   const [mileageLimit, setMileageLimit] = useState(maxMileage)
   const [warrantyOnly, setWarrantyOnly] = useState(false)
   const [sort, setSort] = useState<(typeof sortOptions)[number]['value']>('price-asc')
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE)
 
   // Quand la source change (API puis repli, ou inversement), les bornes des
   // curseurs doivent suivre la sélection réellement disponible.
@@ -45,6 +48,11 @@ export default function Catalogue({ favorites, compare }: { favorites: Favorites
     setPriceLimit(maxPrice)
     setMileageLimit(maxMileage)
   }, [maxPrice, maxMileage, source])
+
+  // Chaque changement de filtre repart de la première page de résultats.
+  useEffect(() => {
+    setVisibleCount(PAGE_SIZE)
+  }, [query, color, wheels, year, priceLimit, mileageLimit, warrantyOnly, sort, source])
 
   const results = useMemo(() => {
     const needle = query.trim().toLocaleLowerCase('fr')
@@ -65,6 +73,9 @@ export default function Catalogue({ favorites, compare }: { favorites: Favorites
       return a.price - b.price
     })
   }, [vehicles, query, color, wheels, year, priceLimit, mileageLimit, warrantyOnly, sort])
+
+  const visibleResults = results.slice(0, visibleCount)
+  const remaining = results.length - visibleResults.length
 
   const alertFilters: AlertFilters = useMemo(() => ({
     search: query.trim() || undefined,
@@ -175,18 +186,27 @@ export default function Catalogue({ favorites, compare }: { favorites: Favorites
               <h2>Chargement des véhicules…</h2>
             </div>
           ) : results.length ? (
-            <div className="vehicle-grid catalogue-grid">
-              {results.map(vehicle => (
-                <VehicleCard
-                  key={vehicle.id}
-                  vehicle={vehicle}
-                  favorite={favorites.has(vehicle.id)}
-                  onToggleFavorite={favorites.toggle}
-                  compared={compare.has(vehicle.id)}
-                  onToggleCompare={compare.toggle}
-                />
-              ))}
-            </div>
+            <>
+              <div className="vehicle-grid catalogue-grid">
+                {visibleResults.map(vehicle => (
+                  <VehicleCard
+                    key={vehicle.id}
+                    vehicle={vehicle}
+                    favorite={favorites.has(vehicle.id)}
+                    onToggleFavorite={favorites.toggle}
+                    compared={compare.has(vehicle.id)}
+                    onToggleCompare={compare.toggle}
+                  />
+                ))}
+              </div>
+              {remaining > 0 && (
+                <div className="load-more">
+                  <button type="button" className="btn btn-ghost" onClick={() => setVisibleCount(count => count + PAGE_SIZE)}>
+                    Charger plus <span aria-hidden="true">·</span> {remaining} restants
+                  </button>
+                </div>
+              )}
+            </>
           ) : (
             <div className="empty-state">
               <h2>Aucun véhicule ne correspond.</h2>

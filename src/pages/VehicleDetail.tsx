@@ -1,28 +1,22 @@
-import { useEffect, useState } from 'react'
-import { ArrowLeft, Check, Heart, MapPin, ShieldCheck } from 'lucide-react'
+import { useRef } from 'react'
+import { ArrowLeft, CalendarDays, Check, Fuel, Gauge, Heart, MapPin, Settings2, ShieldCheck } from 'lucide-react'
 import ContactForm from '../components/ContactForm'
 import VehicleCard from '../components/VehicleCard'
 import VehicleDescription from '../components/VehicleDescription'
+import VehicleGallery from '../components/VehicleGallery'
 import { useVehicles } from '../context/VehiclesContext'
 import type { Compare } from '../hooks/useCompare'
 import type { Favorites } from '../hooks/useFavorites'
+import { estimateMonthly } from '../lib/finance'
 import { formatEuro, formatKm } from '../lib/format'
-import { T } from '../i18n'
-
-const FUEL_LABELS: Record<string, string> = {
-  ELECTRIC: 'Électrique',
-  HYBRID: 'Hybride',
-  PETROL: 'Essence',
-  DIESEL: 'Diesel',
-  LPG: 'GPL',
-}
+import { fuelLabel, readableDescription, relatedVehicles, vehicleFactGroups } from '../lib/vehicleFacts'
+import { T, useLocale } from '../i18n'
 
 export default function VehicleDetail({ id, favorites, compare }: { id: string; favorites: Favorites; compare: Compare }) {
   const { vehicles, vehicleById, loading } = useVehicles()
-  const [activeImage, setActiveImage] = useState(0)
+  const { t } = useLocale()
+  const contactRef = useRef<HTMLDivElement | null>(null)
   const vehicle = vehicleById(id)
-
-  useEffect(() => setActiveImage(0), [id])
 
   if (!vehicle && loading) {
     return (
@@ -55,10 +49,19 @@ export default function VehicleDetail({ id, favorites, compare }: { id: string; 
     : vehicle.image
       ? [{ src: vehicle.image, caption: vehicle.name }]
       : []
-  const current = gallery[activeImage] ?? gallery[0]
 
-  const related = vehicles.filter(item => item.id !== vehicle.id).slice(0, 2)
+  const rawDescription = String(vehicle.description ?? '').trim()
+  const description = readableDescription(vehicle.description)
+  const factGroups = vehicleFactGroups(vehicle)
+  const related = relatedVehicles(vehicle, vehicles, 3)
   const isFavorite = favorites.has(vehicle.id)
+  const monthly = estimateMonthly(vehicle.price)
+  const power = factGroups
+    .find(group => group.title === 'Motorisation')
+    ?.facts.find(fact => fact.label === 'Puissance')?.value
+  const fuel = fuelLabel(vehicle.fuel, vehicle.version.split(' · ')[0])
+
+  const scrollToContact = () => contactRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 
   return (
     <T>
@@ -78,7 +81,7 @@ export default function VehicleDetail({ id, favorites, compare }: { id: string; 
             onClick={() => compare.toggle(vehicle.id)}
             aria-pressed={compare.has(vehicle.id)}
             aria-label={compare.has(vehicle.id) ? 'Retirer du comparateur' : 'Ajouter au comparateur'}
-            title="Comparer"
+            title={t('Comparer')}
           >
             <span aria-hidden="true">⇄</span>
           </button>
@@ -96,44 +99,78 @@ export default function VehicleDetail({ id, favorites, compare }: { id: string; 
 
       <div className="detail-layout">
         <div className="detail-main">
-          <div className="gallery">
-            <div className="gallery-main">
-              {current
-                ? <img src={current.src} alt={`${vehicle.name} — ${current.caption}`} />
-                : <p className="gallery-empty">Aucune image disponible pour ce véhicule.</p>}
-            </div>
-            <div className="gallery-thumbs" role="group" aria-label="Vues du véhicule">
-              {gallery.map((item, index) => (
-                <button
-                  type="button"
-                  key={`${item.src}-${index}`}
-                  className={index === activeImage ? 'thumb active' : 'thumb'}
-                  onClick={() => setActiveImage(index)}
-                  aria-label={`Voir : ${item.caption}`}
-                  aria-pressed={index === activeImage}
-                >
-                  <img src={item.src} alt="" />
-                  <span>{item.caption}</span>
-                </button>
-              ))}
-            </div>
+          <div className="detail-gallery-block">
+            {gallery.length
+              ? <VehicleGallery images={gallery} name={vehicle.name} />
+              : <p className="gallery-empty">Aucune image disponible pour ce véhicule.</p>}
           </div>
 
-          <section className="detail-section">
+          <div className="detail-highlights">
+            <span><CalendarDays size={16} aria-hidden="true" /> {vehicle.year}</span>
+            <span><Gauge size={16} aria-hidden="true" /> {formatKm(vehicle.mileage)}</span>
+            <span><Fuel size={16} aria-hidden="true" /> {fuel}</span>
+            <span><Settings2 size={16} aria-hidden="true" /> {vehicle.gearbox}</span>
+            {power && <span><ShieldCheck size={16} aria-hidden="true" /> {power}</span>}
+          </div>
+
+          {factGroups.length > 0 && (
+            <section className="detail-section detail-specs">
+              <p className="eyebrow">Fiche technique</p>
+              <h2>Caractéristiques</h2>
+              <div className="fact-groups">
+                {factGroups.map(group => (
+                  <div className="fact-group" key={group.title}>
+                    <h3>{group.title}</h3>
+                    <dl>
+                      {group.facts.map(fact => (
+                        <div key={fact.label}>
+                          <dt>{fact.label}</dt>
+                          <dd>{fact.value}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+
+          <section className="detail-section detail-description-block">
             <p className="eyebrow">Le véhicule</p>
-            <h2>Une annonce lisible, de la cabine à la batterie.</h2>
-            <VehicleDescription value={vehicle.description} />
+            <h2>Description du vendeur</h2>
+            {description
+              ? <VehicleDescription value={description} />
+              : !rawDescription
+                ? <VehicleDescription value="" />
+                : null}
+            {rawDescription && description !== rawDescription && (
+              <details className="raw-sheet">
+                <summary>Voir la fiche complète</summary>
+                <VehicleDescription value={rawDescription} />
+              </details>
+            )}
           </section>
 
-          <section className="detail-section technical-section">
-            <p className="eyebrow">Vues techniques</p>
-            <div className="technical-grid">
-              {gallery.slice(1).map(item => (
-                <figure key={item.caption}>
-                  <img src={item.src} alt={`${vehicle.name} — ${item.caption}`} loading="lazy" />
-                  <figcaption>{item.caption}</figcaption>
-                </figure>
-              ))}
+          {vehicle.equipment.length > 0 && (
+            <section className="detail-section detail-equipment">
+              <p className="eyebrow">Équipements</p>
+              <h2>Équipements</h2>
+              <ul className="equipment-list">
+                {vehicle.equipment.map(item => <li key={item}><Check size={16} aria-hidden="true" /> {item}</li>)}
+              </ul>
+            </section>
+          )}
+
+          <section className="detail-section detail-contact" ref={contactRef}>
+            <div className="contact-card">
+              <div className="contact-card-head">
+                <ShieldCheck size={20} aria-hidden="true" />
+                <div>
+                  <h2>Organiser un essai</h2>
+                  <p>Envoyez-nous vos disponibilités : nous vous répondrons au plus vite.</p>
+                </div>
+              </div>
+              <ContactForm vehicleLabel={vehicle.name} />
             </div>
           </section>
         </div>
@@ -142,45 +179,25 @@ export default function VehicleDetail({ id, favorites, compare }: { id: string; 
           <div className="price-card">
             <p className="price-label">Prix affiché</p>
             <p className="price-value">{formatEuro(vehicle.price)}</p>
-            <div className="price-badges">
-              {vehicle.badges.map(badge => <span key={badge}>{badge}</span>)}
-            </div>
+            <p className="price-monthly">ou <strong>{formatEuro(monthly)}</strong> par mois*</p>
+            {vehicle.badges.length > 0 && (
+              <div className="price-badges">
+                {vehicle.badges.slice(0, 2).map(badge => <span key={badge}>{badge}</span>)}
+              </div>
+            )}
             <a className="btn btn-primary checkout-cta" href={`/commander/${encodeURIComponent(vehicle.id)}`}>
               Commander ce véhicule
             </a>
-            <a className="text-link" href="/simulation">Simuler mon budget</a>
-          </div>
-
-          <div className="spec-card">
-            <h2>Caractéristiques</h2>
-            <dl>
-              <div><dt>Année</dt><dd>{vehicle.year}</dd></div>
-              <div><dt>Kilométrage</dt><dd>{formatKm(vehicle.mileage)}</dd></div>
-              <div><dt>Énergie</dt><dd>{FUEL_LABELS[vehicle.fuel] ?? vehicle.fuel}</dd></div>
-              <div><dt>Boîte</dt><dd>{vehicle.gearbox}</dd></div>
-              <div><dt>Couleur</dt><dd>{vehicle.color}</dd></div>
-              <div><dt>Jantes</dt><dd>{vehicle.wheels}</dd></div>
-              <div><dt>Garantie</dt><dd>{vehicle.warranty}</dd></div>
-              <div><dt>Localisation</dt><dd>{vehicle.location}</dd></div>
-            </dl>
-          </div>
-
-          <div className="equipment-card">
-            <h2>Équipements</h2>
-            <ul>
-              {vehicle.equipment.map(item => <li key={item}><Check size={16} aria-hidden="true" /> {item}</li>)}
+            <button type="button" className="btn btn-ghost trial-cta" onClick={scrollToContact}>
+              Réserver un essai
+            </button>
+            <ul className="price-trust">
+              <li><Check size={16} aria-hidden="true" /> {vehicle.warranty ? `Garantie ${vehicle.warranty}` : 'Garantie incluse'}</li>
+              <li><Check size={16} aria-hidden="true" /> Contrôle technique vérifié</li>
+              <li><Check size={16} aria-hidden="true" /> Livraison possible</li>
             </ul>
-          </div>
-
-          <div className="contact-card">
-            <div className="contact-card-head">
-              <ShieldCheck size={20} aria-hidden="true" />
-              <div>
-                <h2>Organiser un essai</h2>
-                <p>Envoyez-nous vos disponibilités : nous vous répondrons au plus vite.</p>
-              </div>
-            </div>
-            <ContactForm vehicleLabel={vehicle.name} />
+            <a className="text-link" href="/simulation">Simuler mon budget</a>
+            <p className="price-note">* Mensualité indicative calculée avec les hypothèses du simulateur.</p>
           </div>
         </aside>
       </div>
@@ -189,7 +206,7 @@ export default function VehicleDetail({ id, favorites, compare }: { id: string; 
         <div className="section-head">
           <div>
             <p className="eyebrow">À considérer aussi</p>
-            <h2>Deux autres véhicules de la sélection.</h2>
+            <h2>Dans la même gamme</h2>
           </div>
         </div>
         <div className="vehicle-grid related-grid">
