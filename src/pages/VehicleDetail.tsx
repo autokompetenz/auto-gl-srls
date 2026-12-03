@@ -185,12 +185,14 @@ export default function VehicleDetail({ id, favorites, compare }: { id: string; 
                 {vehicle.badges.slice(0, 2).map(badge => <span key={badge}>{badge}</span>)}
               </div>
             )}
-            <a className="btn btn-primary checkout-cta" href={`/commander/${encodeURIComponent(vehicle.id)}`}>
-              Commander ce véhicule
-            </a>
-            <button type="button" className="btn btn-ghost trial-cta" onClick={scrollToContact}>
-              Réserver un essai
-            </button>
+            <div className="price-actions">
+              <a className="btn btn-primary checkout-cta" href={`/commander/${encodeURIComponent(vehicle.id)}`}>
+                Commander ce véhicule
+              </a>
+              <button type="button" className="btn btn-ghost trial-cta" onClick={scrollToContact}>
+                Réserver un essai
+              </button>
+            </div>
             <ul className="price-trust">
               <li><Check size={16} aria-hidden="true" /> {vehicle.warranty ? `Garantie ${vehicle.warranty}` : 'Garantie incluse'}</li>
               <li><Check size={16} aria-hidden="true" /> Contrôle technique vérifié</li>
